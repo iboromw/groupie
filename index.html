@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groupie Trackers</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="header-content">
+            <h1>Groupie Trackers</h1>
+            <p class="subtitle">Explore artists, members, and tour schedules</p>
+        </div>
+        <div class="controls">
+            <input type="text" id="searchInput" placeholder="Filter by band name..." aria-label="Filter by band name">
+        </div>
+    </header>
+
+    <main>
+        <section class="artist-grid" id="artistGrid">
+            {{range .}}
+            <article class="artist-card" data-name="{{.Name}}">
+                <div class="card-image">
+                    <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
+                </div>
+                <div class="card-body">
+                    <h2>{{.Name}}</h2>
+                    <ul class="quick-stats">
+                        <li><strong>Active Since:</strong> {{.CreationDate}}</li>
+                        <li><strong>First Album:</strong> {{.FirstAlbum}}</li>
+                        <li><strong>Members:</strong> {{len .Members}}</li>
+                    </ul>
+                    <a href="/artist?id={{.ID}}" class="details-btn">
+                        View Members &amp; Tour Dates
+                    </a>
+                </div>
+            </article>
+            {{else}}
+            <div class="empty-state">
+                <p>No artists available. Ensure the Go server successfully fetched the API.</p>
+            </div>
+            {{end}}
+        </section>
+    </main>
+
+<footer class="site-footer">
+        <div class="footer-content">
+            <p class="footer-about">
+                <strong>Groupie Trackers</strong> fetches and visualizes live band profiles, member lineups, and global tour schedules from a RESTful API using a Go backend.
+            </p>
+            <p class="footer-credits">
+                A <strong>Grit Lab</strong> project built by Sri, Abd, and 
+                <a href="https://iborowilliam.com" target="_blank" rel="noopener noreferrer">Iboro William</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="/assets/gt.js"></script>
+</body>
+</html>
