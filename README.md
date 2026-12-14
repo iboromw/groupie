@@ -1,2 +1,0 @@
-# groupie
-Artists and Bands
