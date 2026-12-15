@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Name}} - Groupie Trackers</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="header-content">
+            <h1>Groupie Trackers</h1>
+            <p class="subtitle">Band Profile &amp; Tour Schedule</p>
+        </div>
+        <div class="controls">
+            <a href="/" class="back-btn">&larr; Back to All Artists</a>
+        </div>
+    </header>
+
+    <main class="artist-detail-page">
+        <section class="detail-hero">
+            <img src="{{.Image}}" alt="{{.Name}}" class="detail-avatar">
+            <div class="detail-meta">
+                <h2>{{.Name}}</h2>
+                <p><strong>Active Since:</strong> {{.CreationDate}}</p>
+                <p><strong>First Album:</strong> {{.FirstAlbum}}</p>
+            </div>
+        </section>
+
+        <div class="detail-grid">
+            <section class="detail-card">
+                <h3>Band Members</h3>
+                <ul class="members-list">
+                    {{range .Members}}
+                    <li>{{.}}</li>
+                    {{else}}
+                    <li>No member information listed.</li>
+                    {{end}}
+                </ul>
+            </section>
+
+            <section class="detail-card">
+                <h3>Concert Locations &amp; Dates</h3>
+                <table class="tour-table">
+                    <thead>
+                        <tr>
+                            <th>Location</th>
+                            <th>Dates</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range $location, $dates := .DatesLocations}}
+                        <tr>
+                            <td class="location-cell">{{$location}}</td>
+                            <td>
+                                {{range $dates}}
+                                <div>{{.}}</div>
+                                {{end}}
+                            </td>
+                        </tr>
+                        {{else}}
+                        <tr>
+                            <td colspan="2">No upcoming or past tour dates found.</td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+
+    <script src="/assets/gt.js"></script>
+</body>
+</html>
