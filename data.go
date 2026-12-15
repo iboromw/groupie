@@ -105,7 +105,7 @@ func title(s string) string {
 }
 
 // match reports whether q (lowercase) is found in the artist's name,
-// members, concert places, creation year or first album date.
+// members, concert places or dates, creation year, or first album date.
 // The text says why it matched, and is empty for a name match.
 func (a Artist) match(q string) (string, bool) {
 	has := func(s string) bool { return strings.Contains(strings.ToLower(s), q) }
@@ -120,6 +120,11 @@ func (a Artist) match(q string) (string, bool) {
 	for _, c := range a.Concerts {
 		if has(c.Place) {
 			return "concert: " + c.Place, true
+		}
+		for _, date := range c.Dates {
+			if has(date) {
+				return "concert date: " + date, true
+			}
 		}
 	}
 	if year := strconv.Itoa(a.CreationDate); has(year) {
