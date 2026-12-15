@@ -13,14 +13,14 @@
             <p class="subtitle">Explore artists, members, and tour schedules</p>
         </div>
         <div class="controls">
-            <input type="text" id="searchInput" placeholder="Filter by band name..." aria-label="Filter by band name">
+            <input type="search" id="searchInput" placeholder="Search artists, members, albums, places, or dates..." aria-label="Search artists, members, albums, places, or dates">
         </div>
     </header>
 
     <main>
         <section class="artist-grid" id="artistGrid">
             {{range .}}
-            <article class="artist-card" data-name="{{.Name}}">
+            <article class="artist-card" data-search="{{.Name}} {{range .Members}}{{.}} {{end}}{{.CreationDate}} {{.FirstAlbum}} {{range .Concerts}}{{.Place}} {{range .Dates}}{{.}} {{end}}{{end}}">
                 <div class="card-image">
                     <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
                 </div>

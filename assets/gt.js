@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Live band filter on index.html
+    // 1. Live filter on index.html. data-search includes the band name,
+    // members, formation year, first album, concert places, and dates.
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {
@@ -7,8 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const cards = document.querySelectorAll('.artist-card');
 
             cards.forEach((card) => {
-                const name = card.getAttribute('data-name').toLowerCase();
-                card.style.display = name.includes(query) ? 'flex' : 'none';
+                const searchableText = card.getAttribute('data-search').toLowerCase();
+                card.style.display = searchableText.includes(query) ? 'flex' : 'none';
             });
         });
     }
