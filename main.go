@@ -94,11 +94,28 @@ func (a *App) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	by := strings.TrimSpace(r.URL.Query().Get("by"))
 	shown := artists
 	if q != "" {
-		shown = filter(artists, q)
+		shown = filter(artists, q, by)
 	}
-	a.render(w, http.StatusOK, "index.html", shown)
+	var artistes, bands []Artist
+	for _, item := range shown {
+		if len(item.Members) == 1 {
+			artistes = append(artistes, item)
+		} else {
+			bands = append(bands, item)
+		}
+	}
+	a.render(w, http.StatusOK, "index.html", struct {
+		Artistes []Artist
+		Bands    []Artist
+		Total    int
+	}{
+		Artistes: artistes,
+		Bands:    bands,
+		Total:    len(shown),
+	})
 }
 
 func (a *App) artist(w http.ResponseWriter, r *http.Request) {
@@ -154,7 +171,7 @@ func (a *App) search(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "band data is unavailable", http.StatusServiceUnavailable)
 		return
 	}
-	hits := search(artists, r.URL.Query().Get("q"))
+	hits := search(artists, r.URL.Query().Get("q"), r.URL.Query().Get("by"))
 	if len(hits) > 8 {
 		hits = hits[:8]
 	}
@@ -170,6 +187,10 @@ func (a *App) render(w http.ResponseWriter, status int, name string, data any) {
 	var buf bytes.Buffer
 	if err := a.tmpl.ExecuteTemplate(&buf, name, data); err != nil {
 		log.Println(err)
+		if name != "error.html" {
+			a.fail(w, http.StatusInternalServerError, "Something went wrong while loading this page.")
+			return
+		}
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -180,8 +201,36 @@ func (a *App) render(w http.ResponseWriter, status int, name string, data any) {
 	}
 }
 
+func statusTitle(status int) string {
+	switch status {
+	case http.StatusBadRequest:
+		return "Bad Request"
+	case http.StatusNotFound:
+		return "Page Not Found"
+	case http.StatusMethodNotAllowed:
+		return "Method Not Allowed"
+	case http.StatusInternalServerError:
+		return "Internal Server Error"
+	case http.StatusServiceUnavailable:
+		return "Service Unavailable"
+	default:
+		if text := http.StatusText(status); text != "" {
+			return text
+		}
+		return "Error"
+	}
+}
+
 func (a *App) fail(w http.ResponseWriter, status int, msg string) {
-	http.Error(w, msg, status)
+	a.render(w, status, "error.html", struct {
+		Status  int
+		Title   string
+		Message string
+	}{
+		Status:  status,
+		Title:   statusTitle(status),
+		Message: msg,
+	})
 }
 
 func (a *App) unavailable(w http.ResponseWriter, err error) {

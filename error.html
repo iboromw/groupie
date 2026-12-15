@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Status}} {{.Title}} - Groupie Trackers</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="header-content">
+            <h1>Groupie Trackers</h1>
+            <p class="subtitle">Explore artists, members, and tour schedules</p>
+        </div>
+        <div class="controls">
+            <a href="/" class="back-btn">&larr; Back to All Artists</a>
+        </div>
+    </header>
+
+    <main class="error-page">
+        <section class="error-card" role="alert">
+            <span class="error-badge">{{.Status}}</span>
+            <h2>{{.Title}}</h2>
+            <p class="error-message">{{.Message}}</p>
+            <div class="error-actions">
+                <a href="/" class="details-btn">Go to Home</a>
+                <a href="javascript:history.back()" class="back-btn">Go Back</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p class="footer-about">
+                <strong>Groupie Trackers</strong> fetches and visualizes live band profiles, member lineups, and global tour schedules from a RESTful API using a Go backend.
+            </p>
+            <p class="footer-credits">
+                A <strong>Grit Lab</strong> project built by <strong>Sri</strong>, <strong>Abd</strong>, and
+                <a href="https://iborowilliam.com" target="_blank" rel="noopener noreferrer">Iboro William</a>
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
