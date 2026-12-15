@@ -10,7 +10,7 @@
     <header class="navbar">
         <div class="header-content">
             <h1>Groupie Trackers</h1>
-            <p class="subtitle">Band Profile &amp; Tour Schedule</p>
+            <p class="subtitle">{{if eq (len .Members) 1}}Artiste Profile &amp; Tour Schedule{{else}}Band Profile &amp; Tour Schedule{{end}}</p>
         </div>
         <div class="controls">
             <a href="/" class="back-btn">&larr; Back to All Artists</a>
@@ -29,7 +29,7 @@
 
         <div class="detail-grid">
             <section class="detail-card">
-                <h3>Band Members</h3>
+                <h3>{{if eq (len .Members) 1}}Official Name{{else}}Band Members{{end}}</h3>
                 <ul class="members-list">
                     {{range .Members}}
                     <li>{{.}}</li>
