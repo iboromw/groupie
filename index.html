@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- Tells the browser this is a modern HTML5 document -->
+<html lang="en">
+<head><script type='text/javascript' nonce='7ufUeA1xDhek6nCtgkF2ZA==' src='https://contribution.usercontent.google.com/203pM4gT5nVhZdzGnx54artc7wJ1xxty-uzqRsyp1r9fU7mfvBGEM939n7KiDu56WRGZDmybe-QbHkhI6ZchWa_f3vLDlYaFPS1TJLYku-v7GyqlJ2hQpl4b7TtdePhf8b6D7pJUFhIxIlWzm3HQc9YtvdWvx6M65uq3yhowEFf5bQpazROox1vdxmjW_AZM7PoVzCCaA5FproB5H7bmvV2z4y3uyx6Sir5BJiQNyvgTfMCRTbAqq-JV_ItVzrtA9OL0Qg5Oej5IQaT1LBZP-HO8y8XYorl2_tVguJTxolUmn78SGFgbxGAvjap8pcxL56pwh-O8UjfhiW5LuZg6wf-ksZyNIzZz7GhbL4bVAB_q_C4Xlk6hZjkNV-JL4fZ7i6OIsKZVcdkxeKeG3trtl73tuciV9SBEzrDPEPDwrcdsaD2uZyd2Gn_QfyqOVndNmaN4C0Z3rBSIbvXxolAGTQCM4NxhHEIK5s9XSemL5kdlg_T3RWI4_iSMc5JsaKcZfLQ1KNeiFxPzEctsKHUR2AeG483oBEjxZp83j2TdR-Ja05cKtgJ6Y7YnpYvT0ISw5_ohrwa7k247gNMCeki9q7bePcQ0igD8klpsWpBJvHTwlrzJ56Wg09Z-eXkxQ7aB45kJfpYnW4nAt76UGpx9BG5---va54HWNSflXj0vp0ACZ9bdka7XcngD3lTfDSuwwRbh7tFrdpwyMCLUpw'></script>
+    <!-- Sets character encoding so all letters and symbols display correctly -->
+    <meta charset="UTF-8">
+    <!-- Makes the layout responsive on mobile and desktop screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Title shown on the browser tab -->
+    <title>Groupie Trackers</title>
+    <!-- Loads the shared CSS stylesheet -->
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+    <!-- Top navigation bar with title, search bar, and filter menu -->
+    <header class="navbar">
+        <div class="header-content">
+            <h1>Groupie Trackers</h1>
+            <p class="subtitle">Explore artists, members, and tour schedules</p>
+        </div>
+        <div class="controls">
+            <!-- Wrapper holding the search input, filter button, and suggestion dropdown -->
+            <div class="search-wrap">
+                <!-- Search box; autocomplete="off" stops the browser's own history popup from covering our suggestions -->
+                <input type="text" id="searchInput" placeholder="Search name, member, location, date..." aria-label="Search band name, member, location, or date" autocomplete="off">
+                
+                <!-- Filter dropdown button and menu -->
+                <div class="filter-wrap">
+                    <!-- Button to open/close the filter menu; aria-* attributes help screen readers understand menu state -->
+                    <button type="button" id="filterBtn" class="filter-btn" aria-label="Filter search by field" aria-expanded="false" aria-haspopup="menu" title="Search filter: All">
+                        <!-- Inline SVG drawing a small funnel/filter icon -->
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                        </svg>
+                        <!-- Small visual dot indicator (e.g., to show when a filter is active) -->
+                        <span class="filter-dot" aria-hidden="true"></span>
+                    </button>
+
+                    <!-- Dropdown menu allowing users to choose which field to search in -->
+                    <div class="filter-menu" id="filterMenu" role="menu" aria-label="Search scope">
+                        <div class="filter-menu-title">Search in</div>
+                        <!-- Each button uses data-scope so JavaScript knows which filter the user picked -->
+                        <button type="button" class="filter-option active" role="menuitemradio" aria-checked="true" data-scope="all">
+                            <span>All (Default)</span>
+                            <span class="filter-check" aria-hidden="true">✓</span>
+                        </button>
+                        <button type="button" class="filter-option" role="menuitemradio" aria-checked="false" data-scope="name">
+                            <span>Name</span>
+                            <span class="filter-check" aria-hidden="true">✓</span>
+                        </button>
+                        <button type="button" class="filter-option" role="menuitemradio" aria-checked="false" data-scope="member">
+                            <span>Member</span>
+                            <span class="filter-check" aria-hidden="true">✓</span>
+                        </button>
+                        <button type="button" class="filter-option" role="menuitemradio" aria-checked="false" data-scope="location">
+                            <span>Location</span>
+                            <span class="filter-check" aria-hidden="true">✓</span>
+                        </button>
+                        <button type="button" class="filter-option" role="menuitemradio" aria-checked="false" data-scope="date">
+                            <span>Date</span>
+                            <span class="filter-check" aria-hidden="true">✓</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- Empty container that JavaScript fills with live autocomplete suggestions -->
+                <div class="suggest-box" id="suggestBox" role="listbox" aria-label="Search suggestions"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Go condition: if Total equals 0, show an empty-state message instead of the grids -->
+        {{if eq .Total 0}}
+        <div class="empty-state">
+            <p>No artists available. Ensure the Go server successfully fetched the API.</p>
+        </div>
+        {{else}}
+            <!-- Solo Artistes section: only renders if Go passed a non-empty .Artistes slice -->
+            {{if .Artistes}}
+            <section class="catalog-section" id="artistesSection">
+                <div class="section-header">
+                    <h2>Artistes</h2>
+                    <!-- len .Artistes prints how many solo artistes are in this section -->
+                    <span class="section-count" data-section-count>{{len .Artistes}}</span>
+                </div>
+                <div class="artist-grid">
+                    <!-- Loops through each item in .Artistes and renders the reusable "artistCard" template below -->
+                    {{range .Artistes}}{{template "artistCard" .}}{{end}}
+                </div>
+            </section>
+            {{end}}
+
+            <!-- Bands section: only renders if Go passed a non-empty .Bands slice -->
+            {{if .Bands}}
+            <section class="catalog-section" id="bandsSection">
+                <div class="section-header">
+                    <h2>Bands</h2>
+                    <!-- len .Bands prints how many bands are in this section -->
+                    <span class="section-count" data-section-count>{{len .Bands}}</span>
+                </div>
+                <div class="artist-grid">
+                    <!-- Loops through each item in .Bands and renders the reusable "artistCard" template below -->
+                    {{range .Bands}}{{template "artistCard" .}}{{end}}
+                </div>
+            </section>
+            {{end}}
+
+            <!-- Hidden by default; JavaScript reveals this when a search query matches zero cards -->
+            <div class="empty-state" id="noMatchState" style="display: none;">
+                <p>No artistes or bands match your search.</p>
+            </div>
+        {{end}}
+    </main>
+
+    <!-- Reusable Go sub-template for one artist/band card, shared by both Artistes and Bands -->
+    {{define "artistCard"}}
+    <!-- data-* attributes store artist details right on the HTML element so JavaScript can search/filter them quickly without extra server requests -->
+    <article class="artist-card" data-id="{{.ID}}" data-name="{{.Name}}" data-members="{{range .Members}}{{.}} | {{end}}" data-places="{{range .Concerts}}{{.Place}} | {{end}}" data-created="{{.CreationDate}}" data-album="{{.FirstAlbum}}" data-dates="{{range .Concerts}}{{range .Dates}}{{.}} {{end}}{{end}}">
+        <div class="card-image">
+            <!-- loading="lazy" delays loading off-screen images until the user scrolls near them -->
+            <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
+        </div>
+        <div class="card-body">
+            <h2>{{.Name}}</h2>
+            <!-- Quick summary stats for the card -->
+            <ul class="quick-stats">
+                <li><strong>Active Since:</strong> {{.CreationDate}}</li>
+                <li><strong>First Album:</strong> {{.FirstAlbum}}</li>
+                <!-- Shows total count of members using Go's len() function -->
+                <li><strong>Members:</strong> {{len .Members}}</li>
+            </ul>
+            <!-- Links to the detail page with the artist's ID passed as a URL query parameter (?id=...) -->
+            <a href="/artist?id={{.ID}}" class="details-btn">
+                <!-- Uses "Artiste" if there is only 1 member, otherwise "Members" -->
+                {{if eq (len .Members) 1}}View Artiste &amp; Tour Dates{{else}}View Members &amp; Tour Dates{{end}}
+            </a>
+        </div>
+    </article>
+    {{end}}
+
+    <!-- Footer with project description and team credits -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p class="footer-about">
+                <strong>Groupie Trackers</strong> fetches and visualizes live band profiles, member lineups, and global tour schedules from a RESTful API using a Go backend.
+            </p>
+            <p class="footer-credits">
+                A <strong>Grit Lab</strong> project built by <strong>Sri</strong>, <strong>Abd</strong>, and 
+                <!-- target="_blank" opens in a new tab; rel="noopener noreferrer" keeps it secure -->
+                <a href="https://iborowilliam.com" target="_blank" rel="noopener noreferrer">Iboro William</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Loads the JavaScript file that powers live search, filters, and suggestions -->
+    <script src="/assets/gt.js"></script>
+</body>
+</html>

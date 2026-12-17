@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- Tells the browser this is a modern HTML5 document -->
+<html lang="en">
+<head><script type='text/javascript' nonce='czfhsFJR/xDq/lHuD5/sqw==' src='https://contribution.usercontent.google.com/lFIdn-6oeuiJwjLn7NkBLSUFngBdZmxVI9DkKQKK_YfHiscA9uiSVBjfEfWxgBMby-UhTrtr4kJRhwyHC4h05Woyk4B9SbXmx-HRD0EIJI72EHxY2TSEDSjNfcyKPLw6dgOVolsqQR04u7ZbR-CzU3TOlTs9GJedE8XkpFAc9NPEB0brJYf0hmnN7HgrsBRUpblr4VDw-6tfm6c3OeKn7pgFXjShefPYIQaQTkKQcJQ9OD9v1oaeJ3mnfMRm_6YLlj3pwv4scMeYZtDG9x-J3OEjzJJIdqPDGEfBMDnaaWhcCij1TNJP43cGXyWiSGmxtRpDP4xhOCQs2hTFPNKpZRi29mhlmZzCM-OagsZ-MezuSY8ISBCEwOYhlEHJquT5WXXadppJHqA9F_1GBzx2YjH3VsHEuKDumBbGvEE7xQgwfHAfYYwGl6Q0gvsya_5Fmsm-4oXMN6KLTY9wypQwGpCVweIflcQsOUVRe5UcLpl_dIijz8T8nMBXBL1uvVFkqpqwywEwpLEd_eCxcWiigsKotgSeJX7vyJlmF2sxmSSsQeiqw-gOSwZ5gnKgUt3u_Lwa7jTiqtHJlH77OSAl3Q6VxqVfDiVr7k7TRLU-v9SzLsmiU4zrSl3tCmokI3VALebKP4fm89mohjnjZQfEn0CudLuCWBtSgYUANbKP5oJgb6ZoeRyL9jvzYrCdExKwkNXTnnY6sO5rjf9ca2XU'></script>
+    <!-- Sets character encoding so all letters and symbols display correctly -->
+    <meta charset="UTF-8">
+    <!-- Makes the page scale properly on mobile and desktop screens -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Sets the browser tab title to the artist's or band's name -->
+    <title>{{.Name}} - Groupie Trackers</title>
+    <!-- Loads the shared CSS stylesheet -->
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+    <!-- Top navigation bar -->
+    <header class="navbar">
+        <div class="header-content">
+            <h1>Groupie Trackers</h1>
+            <!-- Changes the subtitle depending on whether this is a solo artiste (1 member) or a band -->
+            <p class="subtitle">{{if eq (len .Members) 1}}Artiste Profile &amp; Tour Schedule{{else}}Band Profile &amp; Tour Schedule{{end}}</p>
+        </div>
+        <!-- Link back to the main catalog page ("&larr;" renders a left arrow ←) -->
+        <div class="controls">
+            <a href="/" class="back-btn">&larr; Back to All Artists</a>
+        </div>
+    </header>
+
+    <!-- Main wrapper for the individual artist/band profile -->
+    <main class="artist-detail-page">
+        <!-- Hero banner showing the image, name, and key dates -->
+        <section class="detail-hero">
+            <img src="{{.Image}}" alt="{{.Name}}" class="detail-avatar">
+            <div class="detail-meta">
+                <h2>{{.Name}}</h2>
+                <p><strong>Active Since:</strong> {{.CreationDate}}</p>
+                <p><strong>First Album:</strong> {{.FirstAlbum}}</p>
+            </div>
+        </section>
+
+        <!-- Two-section grid: Members list and Tour Locations & Dates table -->
+        <div class="detail-grid">
+            <!-- Card 1: Members list -->
+            <section class="detail-card">
+                <!-- Displays "Official Name" for a solo artiste, or "Band Members" for a group -->
+                <h3>{{if eq (len .Members) 1}}Official Name{{else}}Band Members{{end}}</h3>
+                <ul class="members-list">
+                    <!-- Loops through each name in the .Members slice -->
+                    {{range .Members}}
+                    <li>{{.}}</li>
+                    <!-- Fallback shown if .Members is empty -->
+                    {{else}}
+                    <li>No member information listed.</li>
+                    {{end}}
+                </ul>
+            </section>
+
+            <!-- Card 2: Concert tour schedule table -->
+            <section class="detail-card">
+                <h3>Concert Locations &amp; Dates</h3>
+                <table class="tour-table">
+                    <thead>
+                        <tr>
+                            <th>Location</th>
+                            <th>Dates</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Loops through the DatesLocations map: $location is the key, $dates is the slice of dates -->
+                        {{range $location, $dates := .DatesLocations}}
+                        <tr>
+                            <td class="location-cell">{{$location}}</td>
+                            <td>
+                                <!-- Nested loop: prints each concert date for this location on its own line -->
+                                {{range $dates}}
+                                <div>{{.}}</div>
+                                {{end}}
+                            </td>
+                        </tr>
+                        <!-- Fallback row shown if DatesLocations is empty -->
+                        {{else}}
+                        <tr>
+                            <td colspan="2">No upcoming or past tour dates found.</td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+
+    <!-- Loads the shared JavaScript file -->
+    <script src="/assets/gt.js"></script>
+</body>
+</html>
