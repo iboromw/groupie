@@ -11,17 +11,21 @@ import (
 )
 
 type Artist struct {
-	ID           int       `json:"id"`
-	Image        string    `json:"image"`
-	Name         string    `json:"name"`
-	Members      []string  `json:"members"`
-	CreationDate int       `json:"creationDate"`
-	FirstAlbum   string    `json:"firstAlbum"`
-	Concerts     []Concert `json:"-"`
+	// JSON tags map Go's field names to the camel-case names used by the API.
+	ID           int      `json:"id"`
+	Image        string   `json:"image"`
+	Name         string   `json:"name"`
+	Members      []string `json:"members"`
+	CreationDate int      `json:"creationDate"`
+	FirstAlbum   string   `json:"firstAlbum"`
+	// Concerts is populated from the separate relation endpoint, not directly
+	// from the artist response.
+	Concerts []Concert `json:"-"`
 }
 
 // Concert lists the dates an artist plays in one place.
 type Concert struct {
+	// Place is a display-ready location generated from the relation API's slug.
 	Place string
 	Dates []string
 }
@@ -33,13 +37,18 @@ type Hit struct {
 	Match string `json:"match"`
 }
 
+// client has a timeout so an unavailable upstream API cannot hold a request
+// open indefinitely.
 var client = &http.Client{Timeout: 10 * time.Second}
 
+// getJSON fetches one API resource and decodes its JSON only after confirming
+// that the upstream returned a successful response.
 func getJSON(url string, v any) error {
 	resp, err := client.Get(url)
 	if err != nil {
 		return err
 	}
+	// Always close the body so Go can release or reuse the HTTP connection.
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("%s: %s", url, resp.Status)
@@ -54,6 +63,8 @@ func loadArtists(base string) ([]Artist, error) {
 	if err := getJSON(base+"/api/artists", &artists); err != nil {
 		return nil, err
 	}
+	// The relation response contains more structure than we need, so decode
+	// only its index of artist IDs and date/location mappings.
 	var rel struct {
 		Index []struct {
 			ID             int                 `json:"id"`
@@ -64,19 +75,25 @@ func loadArtists(base string) ([]Artist, error) {
 		return nil, err
 	}
 
+	// Build a lookup first: relation records are keyed by artist ID, while the
+	// artist list is stored as a slice.
 	concerts := map[int][]Concert{}
 	for _, r := range rel.Index {
 		for slug, dates := range r.DatesLocations {
+			// Convert the machine-readable location key before it reaches a page.
 			concerts[r.ID] = append(concerts[r.ID], Concert{place(slug), dates})
 		}
 	}
 	for i := range artists {
 		a := &artists[i]
+		// Normalization keeps matching and template output consistent even if the
+		// API contains surrounding whitespace.
 		a.Name = strings.TrimSpace(a.Name)
 		for j := range a.Members {
 			a.Members[j] = strings.TrimSpace(a.Members[j])
 		}
 		a.Concerts = concerts[a.ID]
+		// Map iteration order is unspecified, so sort locations for stable output.
 		sort.Slice(a.Concerts, func(x, y int) bool { return a.Concerts[x].Place < a.Concerts[y].Place })
 	}
 	return artists, nil
@@ -97,6 +114,7 @@ func place(slug string) string {
 }
 
 func title(s string) string {
+	// Fields also collapses repeated whitespace before capitalizing each word.
 	words := strings.Fields(s)
 	for i, w := range words {
 		words[i] = strings.ToUpper(w[:1]) + w[1:]
@@ -138,12 +156,14 @@ func (a Artist) match(q string) (string, bool) {
 
 func search(artists []Artist, q string) []Hit {
 	hits := []Hit{}
+	// Match works case-insensitively and expects a normalized query.
 	q = strings.ToLower(strings.TrimSpace(q))
 	if q == "" {
 		return hits
 	}
 	for _, a := range artists {
 		if why, ok := a.match(q); ok {
+			// Match holds the non-name field that caused this result to appear.
 			hits = append(hits, Hit{a.ID, a.Name, why})
 		}
 	}
@@ -152,6 +172,8 @@ func search(artists []Artist, q string) []Hit {
 
 func filter(artists []Artist, q string) []Artist {
 	var out []Artist
+	// home already removes surrounding whitespace; lowercasing makes this use
+	// the same matching rules as the JSON search endpoint.
 	q = strings.ToLower(q)
 	for _, a := range artists {
 		if _, ok := a.match(q); ok {
