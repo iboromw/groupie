@@ -1,34 +1,49 @@
 <!DOCTYPE html>
+<!-- Tells the browser this is a modern HTML5 document -->
 <html lang="en">
-<head>
+<head><script type='text/javascript' nonce='MFy6w1p2aH/piu9EHsBcnQ==' src='https://contribution.usercontent.google.com/4wke2WdJxfXX4am_d_E39_FIxugpEf3F4zdUFDCL3UALRngx6-HB9ZmyAwvfog2s3WxhVGsKMAeugmd50wKisqYtUYnQWIvn7TCXaYMCBMUaJGizxDdD97A7TI_CafkXXVkVn4eRbY30knINAgdu4aWIkiW7641jFZJ8mWOqiZxdwuhTtPSnBG5R3KWT_t6EIsn-_0kgvgFDT22dayRNLX3qCoW2ZvN028gH6wWcjJYaayd3ZVVI1AV223VTFPOJN082nEkLXqGx1B95Bqj2-K6dtRVkiGdjEuW1jaDEoMVSh9onGiE5jbKNgDtvKHHhCadHqhwrGOO3y2GevKa0TmopxBvmrAvm2pIA9E5HCUIQWczT2I-aSLVoydtRR3xgttOLY0JkHx_N-VqgkFu90GdgxkdpsqHQ51vdMS9qgNOXA3TbBdJzUqjOG3M4GhxNm2_291pvmnQN54xBFs-46HIOutAtyPBrPhIz-VAuCRYY-AvhYJTv0ishWSBFr8SpHy2Pwy5LajjuogCb-FK1rXdmjZJGZn9lzjkvfz2vex7gS2Va932r406FuKw41pTtKx6FKTTznPMuoCYFWJncO0RwOBg76CZSLcU02QG8SwKrF4fpfJp2VbPp8F5GzKWaytiMdraqc2FBGDBM0QqR-KnkJA97aow7EgsYGDEliXta1B5A3dyQzmjzVXfti1AafLB9jPSYZbj2te4J5Q'></script>
+    <!-- Sets character encoding so all letters and symbols display correctly -->
     <meta charset="UTF-8">
+    <!-- Makes the page scale properly on phones, tablets, and desktops -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Go fills in {{.Status}} (e.g., 404) and {{.Title}} (e.g., Not Found) for the browser tab title -->
     <title>{{.Status}} {{.Title}} - Groupie Trackers</title>
+    <!-- Loads the shared CSS stylesheet for the site -->
     <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
+    <!-- Top navigation bar shared across the app -->
     <header class="navbar">
         <div class="header-content">
             <h1>Groupie Trackers</h1>
             <p class="subtitle">Explore artists, members, and tour schedules</p>
         </div>
+        <!-- Button to return to the homepage ("&larr;" renders a left arrow ←) -->
         <div class="controls">
             <a href="/" class="back-btn">&larr; Back to All Artists</a>
         </div>
     </header>
 
+    <!-- Main centered container for the error page -->
     <main class="error-page">
+        <!-- role="alert" tells screen readers to announce this error message right away -->
         <section class="error-card" role="alert">
+            <!-- Shows the HTTP status code from Go (e.g., 404 or 500) -->
             <span class="error-badge">{{.Status}}</span>
+            <!-- Shows the short error title from Go -->
             <h2>{{.Title}}</h2>
+            <!-- Shows the detailed explanation message from Go -->
             <p class="error-message">{{.Message}}</p>
+            <!-- Action buttons so the user is not stuck on the error page -->
             <div class="error-actions">
                 <a href="/" class="details-btn">Go to Home</a>
+                <!-- Runs the browser's built-in "back" action to return to the previous page -->
                 <a href="javascript:history.back()" class="back-btn">Go Back</a>
             </div>
         </section>
     </main>
 
+    <!-- Footer with project description and team credits -->
     <footer class="site-footer">
         <div class="footer-content">
             <p class="footer-about">
@@ -36,6 +51,7 @@
             </p>
             <p class="footer-credits">
                 A <strong>Grit Lab</strong> project built by <strong>Sri</strong>, <strong>Abd</strong>, and
+                <!-- target="_blank" opens in a new tab; rel="noopener noreferrer" keeps it secure -->
                 <a href="https://iborowilliam.com" target="_blank" rel="noopener noreferrer">Iboro William</a>
             </p>
         </div>
