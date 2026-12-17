@@ -71,6 +71,7 @@ On the first request, the application fetches artist records from `/api/artists`
 ├── README.md          # Project documentation
 ├── artist.html        # Artist detail template
 ├── data.go            # API loading, data transformation, and search logic
+├── data_test.go       # Unit tests for data formatting and search
 ├── docker.sh          # Docker build and run helper
 ├── error.html         # Error-page template
 ├── go.mod             # Go module name and required Go version
