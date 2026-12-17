@@ -17,27 +17,35 @@ const apiURL = "https://groupietrackers.01edu.ai"
 
 // App holds the templates and the band data, which is loaded from the API on first use.
 type App struct {
+	// base keeps the API endpoint configurable, which is useful for testing.
 	base string
+	// tmpl contains every page template parsed during startup.
 	tmpl *template.Template
 
+	// artists is an in-memory cache. mu protects it when multiple requests
+	// arrive before the first API fetch has completed.
 	mu      sync.Mutex
 	artists []Artist
 }
 
 func main() {
+	// Parse every HTML file once at startup. A template error prevents the
+	// server from starting with pages that cannot be rendered.
 	tmpl, err := template.ParseGlob("*.html")
 	if err != nil {
 		log.Fatal(err)
 	}
 	app := &App{base: apiURL, tmpl: tmpl}
 
+	// Deployment platforms commonly provide PORT; local development uses 8080.
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 	srv := &http.Server{
-		Addr:              ":" + port,
-		Handler:           app.routes(),
+		Addr:    ":" + port,
+		Handler: app.routes(),
+		// Timeouts prevent slow or idle connections from using resources forever.
 		ReadHeaderTimeout: 5 * time.Second,
 		WriteTimeout:      30 * time.Second,
 		IdleTimeout:       60 * time.Second,
@@ -48,6 +56,8 @@ func main() {
 
 func (a *App) routes() http.Handler {
 	mux := http.NewServeMux()
+	// Static files are served from disk, while the remaining routes are
+	// generated from the artist data.
 	mux.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
 	mux.HandleFunc("/artist", a.artist)
 	mux.HandleFunc("/artist/", a.artist)
@@ -55,6 +65,8 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("/", a.home)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// The application is read-only, so reject methods that could imply a
+		// state-changing operation before dispatching to a route.
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			a.fail(w, http.StatusMethodNotAllowed, "Only GET requests are supported.")
 			return
@@ -66,6 +78,8 @@ func (a *App) routes() http.Handler {
 // data returns the artists. The API data does not change, so it is
 // fetched once and kept; a failed fetch is simply retried on the next request.
 func (a *App) data() ([]Artist, error) {
+	// Read the cache under the mutex, then release it before making a network
+	// request. This avoids blocking other requests during a slow API call.
 	a.mu.Lock()
 	list := a.artists
 	a.mu.Unlock()
@@ -73,6 +87,9 @@ func (a *App) data() ([]Artist, error) {
 		return list, nil
 	}
 
+	// A failed request is deliberately not cached, allowing the next request to
+	// retry the upstream API. Concurrent first requests can each fetch data;
+	// the mutex still ensures cache reads and writes are safe.
 	list, err := loadArtists(a.base)
 	if err != nil {
 		return nil, err
@@ -119,10 +136,12 @@ func (a *App) home(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) artist(w http.ResponseWriter, r *http.Request) {
+	// Support both /artist?id=1 and the more readable /artist/1 URL forms.
 	idText := r.URL.Query().Get("id")
 	if idText == "" {
 		idText = strings.TrimPrefix(r.URL.Path, "/artist/")
 	}
+	// Convert the untrusted URL text before using it to find an artist.
 	id, err := strconv.Atoi(idText)
 	if err != nil || id < 1 {
 		a.fail(w, http.StatusBadRequest, "That artist ID isn’t valid.")
@@ -135,10 +154,14 @@ func (a *App) artist(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, artist := range artists {
 		if artist.ID == id {
+			// The detail template expects locations as keys and their concert
+			// dates as values, so reshape the API-friendly Concert slice here.
 			datesLocations := make(map[string][]string, len(artist.Concerts))
 			for _, concert := range artist.Concerts {
 				datesLocations[concert.Place] = concert.Dates
 			}
+			// Keep this view model limited to data used by artist.html instead of
+			// passing the full API model to the template.
 			a.render(w, http.StatusOK, "artist.html", struct {
 				ID             int
 				Image          string
@@ -173,8 +196,10 @@ func (a *App) search(w http.ResponseWriter, r *http.Request) {
 	}
 	hits := search(artists, r.URL.Query().Get("q"), r.URL.Query().Get("by"))
 	if len(hits) > 8 {
+		// Limit suggestions so the browser has a compact, fast response.
 		hits = hits[:8]
 	}
+	// Encode writes JSON directly to the response (and appends its newline).
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(hits); err != nil {
 		log.Println(err)
