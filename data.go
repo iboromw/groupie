@@ -96,6 +96,9 @@ func loadArtists(base string) ([]Artist, error) {
 		// Map iteration order is unspecified, so sort locations for stable output.
 		sort.Slice(a.Concerts, func(x, y int) bool { return a.Concerts[x].Place < a.Concerts[y].Place })
 	}
+	sort.SliceStable(artists, func(i, j int) bool {
+		return len(artists[i].Members) == 1 && len(artists[j].Members) != 1
+	})
 	return artists, nil
 }
 
@@ -122,45 +125,62 @@ func title(s string) string {
 	return strings.Join(words, " ")
 }
 
-// match reports whether q (lowercase) is found in the artist's name,
-// members, concert places or dates, creation year, or first album date.
+// matchBy reports whether q (lowercase) is found in the requested scope
+// ("all", "name", "member", "location", or "date").
 // The text says why it matched, and is empty for a name match.
-func (a Artist) match(q string) (string, bool) {
+func (a Artist) matchBy(q, scope string) (string, bool) {
 	has := func(s string) bool { return strings.Contains(strings.ToLower(s), q) }
-	if has(a.Name) {
-		return "", true
-	}
-	for _, m := range a.Members {
-		if has(m) {
-			return "member: " + m, true
+	all := scope == "" || scope == "all"
+
+	if all || scope == "name" {
+		if has(a.Name) {
+			return "", true
 		}
 	}
-	for _, c := range a.Concerts {
-		if has(c.Place) {
-			return "concert: " + c.Place, true
-		}
-		for _, date := range c.Dates {
-			if has(date) {
-				return "concert date: " + date, true
+	if all || scope == "member" {
+		for _, m := range a.Members {
+			if has(m) {
+				return "member: " + m, true
 			}
 		}
 	}
-	if year := strconv.Itoa(a.CreationDate); has(year) {
-		return "formed: " + year, true
+	if all || scope == "location" {
+		for _, c := range a.Concerts {
+			if has(c.Place) {
+				return "concert: " + c.Place, true
+			}
+		}
 	}
-	if has(a.FirstAlbum) {
-		return "first album: " + a.FirstAlbum, true
+	if all || scope == "date" {
+		for _, c := range a.Concerts {
+			for _, d := range c.Dates {
+				if has(d) {
+					return "tour date: " + strings.TrimPrefix(d, "*"), true
+				}
+			}
+		}
+		if year := strconv.Itoa(a.CreationDate); has(year) {
+			return "formed: " + year, true
+		}
+		if has(a.FirstAlbum) {
+			return "first album: " + a.FirstAlbum, true
+		}
 	}
 	return "", false
 }
 
-func search(artists []Artist, q string) []Hit {
+func (a Artist) match(q string) (string, bool) {
+	return a.matchBy(q, "all")
+}
+
+func search(artists []Artist, q, scope string) []Hit {
 	hits := []Hit{}
 	// Match works case-insensitively and expects a normalized query.
 	q = strings.ToLower(strings.TrimSpace(q))
 	if q == "" {
 		return hits
 	}
+	scope = strings.ToLower(strings.TrimSpace(scope))
 	for _, a := range artists {
 		if why, ok := a.match(q); ok {
 			// Match holds the non-name field that caused this result to appear.
@@ -170,13 +190,14 @@ func search(artists []Artist, q string) []Hit {
 	return hits
 }
 
-func filter(artists []Artist, q string) []Artist {
+func filter(artists []Artist, q, scope string) []Artist {
 	var out []Artist
 	// home already removes surrounding whitespace; lowercasing makes this use
 	// the same matching rules as the JSON search endpoint.
 	q = strings.ToLower(q)
+	scope = strings.ToLower(strings.TrimSpace(scope))
 	for _, a := range artists {
-		if _, ok := a.match(q); ok {
+		if _, ok := a.matchBy(q, scope); ok {
 			out = append(out, a)
 		}
 	}
